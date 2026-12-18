@@ -1,0 +1,157 @@
+---
+#title: "SPF_Newsletter"
+#author: "SPF_Chairs"
+#date: "`r Sys.Date()`"
+geometry: margin=1cm
+output:
+  pdf_document:
+    includes:
+      in_header: columns.tex
+
+
+header-includes: 
+  \usepackage{background}
+  \usepackage{graphicx}
+  \usepackage{lipsum}
+
+
+  \AddToHook{shipout/background}{\put (0in,-\paperheight){\includegraphics[width=\paperwidth,height=\paperheight]{IMG_00331.jpg}}}
+
+        
+    
+#    includes:
+#      in_header: header.tex
+bibliography: NewPubs.bib
+nocite: '@*'
+
+
+---
+
+```{r setup, include=FALSE}
+library(readxl)
+library(kableExtra)
+library(RefManageR)
+library(pander)
+library(magick)
+library(lubridate)
+source("Functions.R")
+knitr::opts_chunk$set(echo = TRUE)
+```
+```{r headerpicture,fig.width=5,fig.height=2,echo=FALSE}
+
+knitr::include_graphics(here::here("Logo.png"))
+
+```
+
+```{r makepictures,echo=FALSE,message=FALSE,results='hide',warning=FALSE}
+t1<-image_read("IMG_00332.jpg")
+#t1<-image_charcoal(t1)
+t1<-image_colorize(t1,opacity=70,color="white")
+#t1<-image_modulate(t1,brightness=250,saturation=250,hue=250)
+#t1<-image_channel(t1,channel="lightness")
+image_write(t1,"IMG_00331.jpg")
+
+
+```
+
+`r Sys.Date()`
+
+## *News*
+
+Welcome to the first newsletter for the Joint PICES-ICES Small Pelagic Forage Communities Working Group. We are hoping to produce this on a quarterly basis to try to keep us all informed about upcoming activities, new publications and data requests to the wider group. Let us know if you have anything you would like to include in the next version (~December 2026) or any suggestions. Thank you!
+
+The upcoming PICES Annual Meeting will be held in Nanaimo, British Columbia, Canada from October 24-30, 2026. There will be a Topic Session "*Integrating ecosystem and climate into actionable science for small pelagic forage communities (S9)*" on Thursday Oct. 29, and a half day workshop "*Beyond boundaries: Understanding epi- and mesopelagic forage communities of the open ocean (W2)* on Sunday Oct. 25 (afternoon) which were submitted by members of the working group. We look forward to seeing you there!
+
+## *Important Dates and Upcoming Meetings*
+
+* PICES 2026 WG53 Virtual Business Meeting - Sept. 28, 2026 (0200 UTC) - Online - [link](https://teams.microsoft.com/meet/272450711079342?p=HelmEnhOz3Z9hJ8Udo)
+* PICES-ICES 2026 Fall WG53/WGSPF Business Meeting - Oct. 28 & 30, 2026 (0000 UTC & 0100 UTC) - Nanaimo, Canada (Hybrid) - [link TBA]
+* PICES-ICES 2027 Spring WG53/WGSPF Business Meeting - TBA (Feb.) - Copenhagen or Lisbon - [link TBA]
+
+## *New Members of the Working Group*
+
+```{r makemembermap,echo=FALSE, warning=FALSE,message=FALSE,fig.fullwidth=TRUE}
+
+#memberdata<-googledrive::drive_download("https://docs.google.com/spreadsheets/d/1uvAaux9Do1VeHd0kZqj85nk_nUQ3H4dP/edit?usp=drive_link&ouid=101958891877993904615&rtpof=true&sd=true",overwrite=TRUE)
+memberdata<-read_xlsx("WGSPF_Membership_February2026.xlsx",sheet="Distribution List")
+start_date<-as.Date(Sys.Date())
+start_date<-start_date %m-% months(5)
+new_members<-subset(memberdata,memberdata$Start_Date>start_date)
+
+if(dim(new_members)[1]>0){
+kable(data.frame(Name=new_members$Member,Affiliation=new_members$Institute,Country=new_members$Country))}
+if(dim(new_members)[1]==0){print("None")}
+
+```
+
+## *Data Requests*
+
+```{r makedatarequests,echo=FALSE}
+
+
+#datarequests<-googledrive::drive_download("https://docs.google.com/spreadsheets/d/19ONeGH0Xau0M6r1E5lJGn2dQEzpRT0g3K3DX1fFPBvE/edit?usp=drive_link",overwrite=TRUE)
+datarequests<-read_excel("WG SPF Activity Data Sharing Requests.xlsx")
+
+datarequests<-data.frame(WG_Activity=datarequests$`WG Activity Number/Name`,Coordinator=datarequests$`Coordinator (and email address)`,Objective=datarequests$Task,Data_requested=datarequests$`Description of data requested`,Links=datarequests$`Links to related documents/data`)
+
+kable(datarequests) %>%
+  kable_styling(font_size=8) %>% column_spec(c(1,2,3),width="2.5cm")%>% column_spec(c(4,5),width="5cm")
+
+```
+Please submit your data requests for collaborative projects from your activity via the link in the above table or directly to [Chris Rooper](emailto:chris.rooper@dfo-mpo.gc.ca).
+
+## *New publications by members*
+
+```{r newreferences,echo=FALSE,results='hide'}
+
+mybib<-ReadBib("NewPubs.bib",check=FALSE)
+mybib<-NoCite(mybib,"reference_key")
+PrintBibliography(mybib,.opts=list(sorting="author"))
+
+```
+
+<div id="refs"></div>
+
+***
+```{r, echo=FALSE, fig.width=8, fig.height=3,warning=FALSE,message=FALSE}
+
+p<-plot_member_map(memberdata$Country)
+print(p)
+
+#knitr::include_graphics(here::here("map2.png"))
+```
+
+\ 
+\newline
+
+::: columns
+::: {.column width="48%" data-latex="{0.48\textwidth}"}
+
+
+**Contact the Working Group Chairs**
+
+* [Rebecca Asch](mailto:aschr16@ecu.edu)
+* [Susana Garrido](mailto:susana.garrido@ipma.pt)
+* [Motomitsu Takahashi](mailto:takahashi_motomitsu30@fra.go.jp)
+* [Chris Rooper](mailto:chris.rooper@dfo-mpo.gc.ca)
+
+
+:::
+::: {.column width="4%" data-latex="{0.04\textwidth}"}
+
+<!-- an empty Div (with a white space), serving as
+a column separator -->
+:::
+::: {.column width="48%" data-latex="{0.48\textwidth}"}
+
+
+
+
+:::
+
+:::
+
+___
+
+
+

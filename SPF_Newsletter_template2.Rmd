@@ -1,0 +1,179 @@
+---
+#title: "SPF_Newsletter"
+#author: "SPF_Chairs"
+#date: "`r Sys.Date()`"
+geometry: margin=1cm
+output:
+  pdf_document:
+    includes:
+      in_header: columns.tex
+
+
+header-includes: 
+  \usepackage{background}
+  \usepackage{graphicx}
+  \usepackage{lipsum}
+
+
+  \AddToHook{shipout/background}{\put (0in,-\paperheight){\includegraphics[width=\paperwidth,height=\paperheight]{IMG_00331.jpg}}}
+
+        
+    
+#    includes:
+#      in_header: header.tex
+bibliography: NewPubs.bib
+nocite: '@*'
+
+
+---
+
+```{r setup, include=FALSE}
+library(readxl)
+library(kableExtra)
+library(RefManageR)
+library(pander)
+library(magick)
+library(lubridate)
+source("Functions.R")
+knitr::opts_chunk$set(echo = TRUE)
+```
+```{r headerpicture,fig.width=5,fig.height=2,echo=FALSE,fig.align='center'}
+
+knitr::include_graphics(here::here("Logo.png"))
+
+```
+
+```{r makepictures,echo=FALSE,message=FALSE,results='hide',warning=FALSE}
+t1<-image_read("IMG_00332.jpg")
+#t1<-image_charcoal(t1)
+t1<-image_colorize(t1,opacity=70,color="white")
+#t1<-image_modulate(t1,brightness=250,saturation=250,hue=250)
+#t1<-image_channel(t1,channel="lightness")
+image_write(t1,"IMG_00331.jpg")
+
+
+```
+
+`r Sys.Date()`
+
+
+TO ADD:
+Set up centralized list (Google sheet) with information on funding opportunities related to small pelagic research (Chris include information on amounts, eligibility and deadlines). Other WG members can add opportunities they know.
+Set up centralized list (Google sheet) of job opportunities in SPF (Chris)
+Activity 2 action items: Set up a larval data request, look for funding opportunities, gather interested group to write opinion paper (Susana and Brian).
+Include ICES Session deadlines for submission (both abstracts to 2027 and future ASC sessions) in quarterly newsletter (Chris)
+
+
+
+## *News*
+
+Welcome to the first newsletter for the Joint PICES-ICES Sustainable Pelagic Forage Communities Working Group (WG53/WGSPF). We are hoping to produce this on a quarterly basis to try to keep us all informed about upcoming activities, new publications and data requests to the wider group. Let us know if you have anything you would like to include in the next version (~December 2026) or any suggestions. Thank you!
+
+The upcoming PICES Annual Meeting will be held in Nanaimo, British Columbia, Canada from October 24-30, 2026. There will be two SPF related Topic Sessions "*Integrating ecosystem and climate into actionable science for small pelagic forage communities (S9)*" on Thursday Oct. 29 and "*Approaches to Understanding population connectivity and its impacts (S11)*" on the afternoon of Monday Oct. 26 and morning of Tuesday Oct. 27. Additionally, there will be a half day workshop "*Beyond boundaries: Understanding epi- and mesopelagic forage communities of the open ocean (W2)* on Sunday Oct. 25 (afternoon). We look forward to seeing you there!
+
+At the end of the newsletter we have a attempt at a "small pelagic of the quarter", Pacific herring. If you would like to submit a short description, pictures, fun facts, etc. about your favorite small pelagic fish or pelagic invertebrate, please let us know and we can feature it in an upcoming edition.
+
+Also, please submit any new publications that are generated out of this working group or new publications from your own work that may be of interest to other working group members. If you send them to Chris, we will make sure that they are included in next quarters newsletter.
+
+## *Important Dates and Upcoming Meetings*
+
+* PICES 2026 WG53 Virtual Business Meeting - Sept. 28, 2026 (2300 UTC) - Online - [link here](https://teams.microsoft.com/meet/272450711079342?p=HelmEnhOz3Z9hJ8Udo)
+* PICES-ICES 2026 Fall WG53/WGSPF Business Meeting - Oct. 28 & 30, 2026 (1500 UTC & 1500 UTC) - Nanaimo, Canada (Hybrid) - [link here](https://teams.microsoft.com/meet/240744724863570?p=IE2HVH3oH55KyrSDGN)
+* PICES-ICES 2027 Spring WG53/WGSPF Business Meeting - TBA (Feb.) - Copenhagen or Lisbon - [link TBA]
+
+## *New Members of the Working Group*
+
+```{r makemembermap,echo=FALSE, warning=FALSE,message=FALSE,fig.fullwidth=TRUE}
+
+memberdata<-googledrive::drive_download("https://docs.google.com/spreadsheets/d/1dLi3CjDaBS917bpopaNuUB2NXEF9DI58/edit?gid=276170196#gid=276170196",overwrite=TRUE)
+
+memberdata<-read_xlsx("Activity list.xlsx",sheet="Activity_member_List")
+start_date<-as.Date(Sys.Date())
+start_date<-start_date %m-% months(5)
+new_members<-subset(memberdata,memberdata$Start_Date>start_date)
+
+if(dim(new_members)[1]>0){
+kable(data.frame(Name=new_members$Member,Affiliation=new_members$Institute,Country=new_members$Country))}
+if(dim(new_members)[1]==0){print("None")}
+
+```
+
+## *Data Requests*
+
+```{r makedatarequests,echo=FALSE}
+
+
+datarequests<-googledrive::drive_download("https://docs.google.com/spreadsheets/d/19ONeGH0Xau0M6r1E5lJGn2dQEzpRT0g3K3DX1fFPBvE/edit?usp=drive_link",overwrite=TRUE)
+datarequests<-read_excel("WG SPF Activity Data Sharing Requests.xlsx")
+
+datarequests<-data.frame(WG_Activity=datarequests$`WG Activity Number/Name`,Coordinator=datarequests$`Coordinator (and email address)`,Objective=datarequests$Task,Data_requested=datarequests$`Description of data requested`,Links=datarequests$`Links to related documents/data`)
+
+kable(datarequests) %>%
+  kable_styling(font_size=8) %>% column_spec(c(1,2,3),width="2.5cm")%>% column_spec(c(4,5),width="5cm")
+
+```
+Please submit your data requests for collaborative projects from your activity via the link in the above table or directly to [Chris Rooper](emailto:chris.rooper@dfo-mpo.gc.ca).
+
+## *New publications by members*
+
+```{r newreferences,echo=FALSE,results='hide'}
+
+mybib<-ReadBib("NewPubs.bib",check=FALSE)
+mybib<-NoCite(mybib,"reference_key")
+PrintBibliography(mybib,.opts=list(sorting="author"))
+
+```
+
+<div id="refs"></div>
+
+***
+
+```{r, echo=FALSE, fig.width=8, fig.height=3,warning=FALSE,message=FALSE}
+
+p<-plot_member_map(memberdata$Country)
+print(p)
+
+#knitr::include_graphics(here::here("map2.png"))
+```
+
+
+ 
+**Contact the Working Group Chairs**
+
+* \textcolor{blue}{\underline{\href{mailto:aschr16@ecu.edu}{Rebecca Asch}}}
+* \textcolor{blue}{\underline{\href{mailto:susana.garrido@ipma.pt}{Susana Garrido}}}
+* \textcolor{blue}{\underline{\href{mailto:takahashi_motomitsu30@fra.go.jp}{Motomitsu Takahashi}}}
+* \textcolor{blue}{\underline{\href{mailto:chris.rooper@dfo-mpo.gc.ca}{Chris Rooper}}}
+
+___
+
+# Small Pelagic Fish of the Quarter - Pacific herring (*Clupea pallasi*)
+
+```{r, echo=FALSE, warning=FALSE,message=FALSE,fig.align='center'}
+
+knitr::include_graphics(here::here("herring2.jpg"))
+```
+
+Fun facts about Pacific herring
+
+* Spawning activity in the spring can be seen from space
+* Longevity increases dramatically with latitude (maximum age in California ~9 years, maximum age in the Bering Sea ~20 years)
+* Indigenous communities along the Pacific Coast of North America have been harvesting herring spawn from anchored kelp fronds, eelgrass or tree boughs for thousands of years
+* \textcolor{blue}{\underline{\href{https://www.fra.go.jp/forkids/paper_craft_english/pacific_herring.pdf}{Make your own Pacific herring}}}
+
+More information from management and research agencies on the west coast of North America:
+
+* \textcolor{blue}{\underline{\href{https://www.dfo-mpo.gc.ca/species-especes/profiles-profils/herring-hareng-eng.html}{Fisheries and Oceans Canada}}}
+* \textcolor{blue}{\underline{\href{https://www.adfg.alaska.gov/index.cfm?adfg=herring.main}{Alaska Department of Fish and Game}}}
+* \textcolor{blue}{\underline{\href{https://wdfw.wa.gov/fishing/management/marine-beach-spawning}{Washington Department of Fish and Wildlife}}}
+* \textcolor{blue}{\underline{\href{https://www.adfg.alaska.gov/index.cfm?adfg=herring.main}{Alaska Department of Fish and Game}}}
+* \textcolor{blue}{\underline{\href{https://marinespecies.wildlife.ca.gov/pacific-herring/true/}{California Department of Fish and Wildlife}}}
+* \textcolor{blue}{\underline{\href{https://www.fisheries.noaa.gov/species/pacific-herring/overview}{NOAA}}}
+* \textcolor{blue}{\underline{\href{https://www.dfo-mpo.gc.ca/species-especes/profiles-profils/herring-hareng-eng.html}{Information from Canada}}}
+
+
+```{r, echo=FALSE, warning=FALSE,message=FALSE,fig.align='center'}
+
+knitr::include_graphics(here::here("herring.png"))
+```
+
